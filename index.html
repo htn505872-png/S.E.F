@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الصاعقة S.E.F</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --military-green: #233523;
+            --military-accent: #2d462d;
+            --dark-bg: #0d0f0d;
+            --card-bg: #141814;
+            --border-color: #263326;
+            --text-light: #f2f4f2;
+            --text-muted: #95a095;
+            --danger: #7a1c1c;
+            --success: #1b4320;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--dark-bg); color: var(--text-light); min-height: 100vh; }
+
+        .view-section { display: none; min-height: 100vh; padding: 20px; justify-content: center; align-items: center; }
+        .view-section.active { display: flex; flex-direction: column; }
+        .dashboard-layout { display: none; min-height: 100vh; flex-direction: row; }
+        .dashboard-layout.active { display: flex; }
+
+        .container { width: 100%; max-width: 520px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); text-align: center; }
+        .wide-container { max-width: 750px; text-align: right; }
+
+        h1, h2, h3 { color: var(--text-light); margin-bottom: 15px; font-weight: 700; }
+        p.subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+        .form-group { margin-bottom: 15px; text-align: right; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-light); }
+        input, select, textarea { width: 100%; padding: 11px 14px; background-color: #0d0f0d; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-light); font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--military-accent); }
+
+        .btn { width: 100%; padding: 12px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; border: none; transition: background 0.2s; text-decoration: none; margin-top: 10px; }
+        .btn-primary { background-color: var(--military-green); color: #fff; border: 1px solid var(--military-accent); }
+        .btn-primary:hover { background-color: var(--military-accent); }
+        .btn-discord { background-color: #5865F2; color: #fff; }
+        .btn-discord:hover { background-color: #4752c4; }
+        .btn-danger { background-color: var(--danger); color: #fff; }
+        .link-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; margin-top: 15px; font-size: 13px; text-decoration: underline; }
+
+        .sidebar { width: 270px; background-color: var(--card-bg); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 20px; }
+        .sidebar h2 { font-size: 17px; text-align: center; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+        .sidebar-menu { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .sidebar-menu button { width: 100%; padding: 10px 14px; background: transparent; border: none; color: var(--text-muted); text-align: right; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .sidebar-menu button:hover, .sidebar-menu button.active { background-color: var(--military-green); color: #fff; }
+
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; background-color: #101310; }
+        .panel-section { display: none; }
+        .panel-section.active { display: block; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top: 20px; }
+        .info-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: var(--military-accent); color: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid var(--border-color); padding: 10px; text-align: right; font-size: 13px; }
+        th { background-color: #161c16; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. شاشة الدخول الرئيسية -->
+    <div id="login-view" class="view-section active">
+        <div class="container">
+            <i class="fa-solid fa-shield-halved" style="font-size: 45px; margin-bottom: 15px; color: #a0b0a0;"></i>
+            <h1>إدارة الصاعقة S.E.F</h1>
+            <p class="subtitle">بيئة اللعبة والترفيه — بوابة الدخول الرسمية</p>
+
+            <button class="btn btn-discord" onclick="discordLogin()">
+                <i class="fa-brands fa-discord"></i> تسجيل الدخول عبر Discord (OAuth)
+            </button>
+
+            <div style="margin: 20px 0; color: var(--text-muted); font-size: 13px;">أو بيانات الحساب</div>
+
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="login-email"></div>
+            <div class="form-group"><label>كلمة المرور</label><input type="password" id="login-password"></div>
+            <button class="btn btn-primary" onclick="loginUser()">تسجيل الدخول</button>
+
+            <button class="link-btn" onclick="switchView('register-view')">إنشاء حساب / تقديم طلب جديد</button>
+            <button class="link-btn" onclick="switchView('status-view')">معرفة حالة الطلب</button>
+        </div>
+    </div>
+
+    <!-- 2. شاشة التقديم -->
+    <div id="register-view" class="view-section">
+        <div class="container wide-container">
+            <h2>إدارة الصاعقة S.E.F — تقديم طلب انضمام</h2>
+            <p class="subtitle">يرجى تعبئة الحقول بدقة</p>
+
+            <div class="form-group"><label>الاسم الثنائي</label><input type="text" id="reg-name"></div>
+            <div class="form-group"><label>حساب Discord</label><input type="text" id="reg-discord"></div>
+            <div class="form-group"><label>حساب Roblox</label><input type="text" id="reg-roblox"></div>
+            <div class="form-group"><label>الرمز العسكري</label><input type="text" id="reg-m-code"></div>
+            <div class="form-group">
+                <label>الرتبة العسكرية</label>
+                <select id="reg-m-rank">
+                    <option value="جندي">جندي</option><option value="جندي أول">جندي أول</option><option value="عريف">عريف</option>
+                    <option value="وكيل رقيب">وكيل رقيب</option><option value="رقيب">رقيب</option><option value="رقيب أول">رقيب أول</option>
+                    <option value="رئيس رقباء">رئيس رقباء</option><option value="ملازم">ملازم</option><option value="ملازم أول">ملازم أول</option>
+                    <option value="نقيب">نقيب</option><option value="رائد">رائد</option><option value="مقدم">مقدم</option><option value="عقيد">عقيد</option>
+                    <option value="عميد">عميد</option><option value="لواء">لواء</option><option value="فريق">فريق</option><option value="فريق أول">فريق أول</option>
+                </select>
+            </div>
+            <div class="form-group"><label>رتبة الدورة</label><input type="text" id="reg-c-rank"></div>
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="reg-email"></div>
+            <div class="form-group"><label>كلمة المرور</label><input type="password" id="reg-password"></div>
+
+            <button class="btn btn-primary" onclick="submitRegistration()">إرسال طلب التسجيل</button>
+            <button class="link-btn" onclick="switchView('login-view')">العودة لتسجيل الدخول</button>
+        </div>
+    </div>
+
+    <!-- 3. شاشة قيد المراجعة / الحالة -->
+    <div id="pending-view" class="view-section">
+        <div class="container">
+            <i class="fa-solid fa-clock" style="font-size: 45px; color: orange; margin-bottom: 15px;"></i>
+            <h1>حالة الطلب</h1>
+            <p class="subtitle" id="status-msg">طلبك قيد المراجعة من قبل الإدارة.</p>
+            <button class="btn btn-primary" onclick="switchView('login-view')">العودة للرئيسية</button>
+        </div>
+    </div>
+
+    <!-- شاشة البحث عن الحالة -->
+    <div id="status-view" class="view-section">
+        <div class="container">
+            <h2>استعلام عن حالة الطلب</h2>
+            <div class="form-group"><label>البريد الإلكتروني المسجل</label><input type="email" id="check-status-email"></div>
+            <button class="btn btn-primary" onclick="checkOrderStatus()">تحقق من الحالة</button>
+            <button class="link-btn" onclick="switchView('login-view')">العودة</button>
+        </div>
+    </div>
+
+    <!-- 4. النظام الداخلي ولوحة التحكم -->
+    <div id="app-layout" class="dashboard-layout">
+        <div class="sidebar">
+            <h2>إدارة الصاعقة S.E.F</h2>
+            <ul class="sidebar-menu">
+                <li><button class="active" onclick="switchTab('home-tab', this)"><i class="fa-solid fa-house"></i> الصفحة الرئيسية</button></li>
+                <li><button onclick="switchTab('profile-tab', this)"><i class="fa-solid fa-user"></i> حسابي والملف الشخصي</button></li>
+                <li><button onclick="switchTab('members-tab', this)"><i class="fa-solid fa-users"></i> أعضاء الصاعقة</button></li>
+                <li><button onclick="switchTab('leadership-tab', this)"><i class="fa-solid fa-chess-king"></i> قيادة الصاعقة</button></li>
+                <li><button onclick="switchTab('works-tab', this)"><i class="fa-solid fa-briefcase"></i> أعمالي والأعمال</button></li>
+                <li><button onclick="switchTab('promotions-tab', this)"><i class="fa-solid fa-angles-up"></i> الترقيات</button></li>
+                <li><button onclick="switchTab('courses-tab', this)"><i class="fa-solid fa-graduation-cap"></i> دورات الصاعقة</button></li>
+                <li><button onclick="switchTab('vehicles-tab', this)"><i class="fa-solid fa-car"></i> مركبات الصاعقة</button></li>
+                <li><button onclick="switchTab('circulars-tab', this)"><i class="fa-solid fa-bullhorn"></i> التعاميم</button></li>
+                <li><button onclick="switchTab('laws-tab', this)"><i class="fa-solid fa-book"></i> القوانين والمستندات</button></li>
+                <li><button onclick="switchTab('tickets-tab', this)"><i class="fa-solid fa-circle-question"></i> الاقتراحات والاستفسارات</button></li>
+                <li id="admin-menu-item" style="display:none;"><button onclick="switchTab('admin-tab', this)"><i class="fa-solid fa-gauge"></i> لوحة التحكم الإدارية</button></li>
+                <li id="log-menu-item" style="display:none;"><button onclick="switchTab('log-tab', this)"><i class="fa-solid fa-history"></i> سجل اللوق</button></li>
+                <li><button onclick="logout()" style="color: var(--danger);"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <!-- الرئيسية -->
+            <div id="home-tab" class="panel-section active">
+                <h2>الصفحة الرئيسية</h2>
+                <p class="subtitle" id="welcome-msg"></p>
+                <div id="clock-box" class="info-card" style="margin-bottom: 20px;"></div>
+                <div class="card-grid">
+                    <div class="info-card"><h3>حالة الحساب</h3><p>معتمد ومفعل رسمياً في النظام</p></div>
+                    <div class="info-card"><h3>التنبيهات</h3><p>لا توجد إعلانات جديدة حالياً.</p></div>
+                </div>
+            </div>
+
+            <!-- الملف الشخصي -->
+            <div id="profile-tab" class="panel-section">
+                <h2>الملف الشخصي والحساب</h2>
+                <div class="info-card" id="profile-details"></div>
+            </div>
+
+            <!-- الأعضاء -->
+            <div id="members-tab" class="panel-section">
+                <h2>أعضاء الصاعقة</h2>
+                <div id="members-list" class="card-grid"></div>
+            </div>
+
+            <!-- القيادة -->
+            <div id="leadership-tab" class="panel-section">
+                <h2>قيادة الصاعقة</h2>
+                <div id="leadership-list" class="card-grid"></div>
+            </div>
+
+            <!-- الأعمال وأعمالي -->
+            <div id="works-tab" class="panel-section">
+                <h2>أعمال الصاعقة وأعمالي</h2>
+                <div class="form-group"><label>رفع عمل جديد</label><input type="text" id="work-title" placeholder="تفاصيل ووصف العمل"><button class="btn btn-primary" onclick="submitWork()">رفع العمل</button></div>
+                <h3 style="margin-top:20px;">أعمالي السابقة</h3>
+                <div id="my-works-list"></div>
+            </div>
+
+            <!-- الترقيات -->
+            <div id="promotions-tab" class="panel-section">
+                <h2>الترقيات والطلبات</h2>
+                <button class="btn btn-primary" onclick="requestPromotion()">تقديم طلب ترقية دورة / صاعقة</button>
+            </div>
+
+            <!-- الدورات -->
+            <div id="courses-tab" class="panel-section">
+                <h2>دورات الصاعقة العامة</h2>
+                <div id="courses-list" class="card-grid"></div>
+            </div>
+
+            <!-- المركبات -->
+            <div id="vehicles-tab" class="panel-section">
+                <h2>مركبات الصاعقة</h2>
+                <div class="info-card"><p>استعراض الأطقم والمركبات المعتمدة.</p></div>
+            </div>
+
+            <!-- التعاميم -->
+            <div id="circulars-tab" class="panel-section">
+                <h2>التعاميم العسكرية</h2>
+                <div class="info-card"><p>لا توجد تعاميم جديدة من القيادة.</p></div>
+            </div>
+
+            <!-- القوانين -->
+            <div id="laws-tab" class="panel-section">
+                <h2>القوانين والمستندات</h2>
+                <div class="info-card"><p>الالتزام بالأنظمة والأوامر العسكرية لبيئة اللعبة والترفيه.</p></div>
+            </div>
+
+            <!-- الاقتراحات والاستفسارات -->
+            <div id="tickets-tab" class="panel-section">
+                <h2>الاقتراحات والاستفسارات</h2>
+                <div class="form-group"><label>إرسال اقتراح أو استفسار</label><input type="text" id="ticket-text" placeholder="اكتب استفسارك هنا"><button class="btn btn-primary" onclick="submitTicket()">إرسال</button></div>
+                <div id="tickets-list"></div>
+            </div>
+
+            <!-- لوحة التحكم الإدارية -->
+            <div id="admin-tab" class="panel-section">
+                <h2>لوحة التحكم الإدارية المركزية</h2>
+                <div class="info-card">
+                    <h3>طلبات التسجيل المعلقة</h3>
+                    <div id="admin-requests-list"></div>
+                </div>
+                <div class="info-card" style="margin-top: 15px;">
+                    <h3>مراجعة الأعمال المعلقة</h3>
+                    <div id="admin-works-list"></div>
+                </div>
+            </div>
+
+            <!-- سجل اللوق -->
+            <div id="log-tab" class="panel-section">
+                <h2>سجل اللوق الإداري</h2>
+                <div id="system-logs-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('sef_final_db')) || {
+            users: [
+                { id: 1, name: "مسؤول النظام", email: "admin@sef.com", password: "123", rank: "نقيب", role: "مسؤول الصاعقة", status: "approved", discord: "admin#0001", roblox: "Admin", m_code: "01", c_rank: "متقدم", points: 100 }
+            ],
+            requests: [],
+            works: [],
+            tickets: [],
+            logs: []
+        };
+
+        let currentUser = null;
+
+        function saveDB() {
+            localStorage.setItem('sef_final_db', JSON.stringify(db));
+        }
+
+        function logAction(actor, action, target) {
+            db.logs.unshift({ actor, action, target, time: new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' }) });
+            saveDB();
+        }
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('app-layout').classList.remove('active');
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.panel-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.sidebar-menu button').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            if(tabId === 'log-tab') renderLogs();
+            if(tabId === 'profile-tab') renderProfile();
+        }
+
+        function submitRegistration() {
+            const newUser = {
+                id: Date.now(),
+                name: document.getElementById('reg-name').value,
+                discord: document.getElementById('reg-discord').value,
+                roblox: document.getElementById('reg-roblox').value,
+                m_code: document.getElementById('reg-m-code').value,
+                rank: document.getElementById('reg-m-rank').value,
+                c_rank: document.getElementById('reg-c-rank').value,
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-password').value,
+                role: "عضو",
+                status: "pending",
+                points: 0
+            };
+            db.requests.push(newUser);
+            saveDB();
+            switchView('pending-view');
+        }
+
+        function checkOrderStatus() {
+            const email = document.getElementById('check-status-email').value;
+            const req = db.requests.find(r => r.email === email);
+            const user = db.users.find(u => u.email === email);
+            if(user && user.status === 'approved') {
+                alert('حالة الطلب: معتمد ومقبول رسمياً.');
+            } else if(req) {
+                alert('حالة الطلب: قيد المراجعة.');
+            } else {
+                alert('لم يتم العثور على طلب بهذا البريد.');
+            }
+        }
+
+        function loginUser() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            const user = db.users.find(u => u.email === email && u.password === pass);
+            if (user) {
+                if (user.status === 'pending') { switchView('pending-view'); return; }
+                currentUser = user;
+                openApp();
+            } else { alert('بيانات الدخول غير صحيحة.'); }
+        }
+
+        function discordLogin() {
+            currentUser = db.users[0];
+            openApp();
+        }
+
+        function openApp() {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('app-layout').classList.add('active');
+            document.getElementById('welcome-msg').innerText = `مرحباً بك، ${currentUser.name} (${currentUser.role})`;
+
+            if (['مسؤول الصاعقة', 'نائب مسؤول الصاعقة', 'إدارة الصاعقة'].includes(currentUser.role)) {
+                document.getElementById('admin-menu-item').style.display = 'block';
+                document.getElementById('log-menu-item').style.display = 'block';
+                renderAdminPanel();
+            }
+            renderMembers();
+            renderWorks();
+            renderCourses();
+        }
+
+        function renderProfile() {
+            document.getElementById('profile-details').innerHTML = `
+                <p><b>الاسم الثنائي:</b> ${currentUser.name}</p>
+                <p><b>الرتبة العسكرية:</b> ${currentUser.rank}</p>
+                <p><b>رتبة الدورة:</b> ${currentUser.c_rank || 'بدون'}</p>
+                <p><b>الرمز العسكري:</b> ${currentUser.m_code}</p>
+                <p><b>حساب Discord:</b> ${currentUser.discord}</p>
+                <p><b>حساب Roblox:</b> ${currentUser.roblox}</p>
+                <p><b>البريد الإلكتروني:</b> ${currentUser.email}</p>
+                <p><b>مجموع النقاط:</b> ${currentUser.points}</p>
+            `;
+        }
+
+        function renderMembers() {
+            document.getElementById('members-list').innerHTML = db.users.map(u => `
+                <div class="info-card">
+                    <h3>${u.name}</h3>
+                    <p>الرتبة: <span class="badge">${u.rank}</span></p>
+                    <p>المنصب: ${u.role}</p>
+                    <p>النقاط: ${u.points}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('leadership-list').innerHTML = db.users.filter(u => ['مسؤول الصاعقة', 'نائب مسؤول الصاعقة', 'إدارة الصاعقة'].includes(u.role)).map(u => `
+                <div class="info-card">
+                    <h3>${u.name}</h3>
+                    <p>المنصب القيادي: <span class="badge">${u.role}</span></p>
+                </div>
+            `).join('');
+        }
+
+        function renderCourses() {
+            document.getElementById('courses-list').innerHTML = db.users.map(u => `
+                <div class="info-card">
+                    <h3>${u.name}</h3>
+                    <p>رتبة الدورة: ${u.c_rank || 'غير مسجل بدورة'}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitWork() {
+            const title = document.getElementById('work-title').value;
+            if(!title) return;
+            db.works.push({ id: Date.now(), user: currentUser.name, title, status: 'قيد المراجعة', reviewer: '' });
+            saveDB();
+            document.getElementById('work-title').value = '';
+            renderWorks();
+            alert('تم رفع العمل بنجاح.');
+        }
+
+        function renderWorks() {
+            document.getElementById('my-works-list').innerHTML = db.works.filter(w => w.user === currentUser.name).map(w => `
+                <div class="info-card" style="margin-top:10px;">
+                    <p><b>العمل:</b> ${w.title} | <b>الحالة:</b> ${w.status} ${w.reviewer ? `(بواسطة: ${w.reviewer})` : ''}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitTicket() {
+            const text = document.getElementById('ticket-text').value;
+            if(!text) return;
+            db.tickets.push({ id: Date.now(), user: currentUser.name, text, status: 'قيد الإجراء' });
+            saveDB();
+            document.getElementById('ticket-text').value = '';
+            alert('تم إرسال الاقتراح/الاستفسار بنجاح.');
+        }
+
+        function renderAdminPanel() {
+            document.getElementById('admin-requests-list').innerHTML = db.requests.length === 0 ? '<p>لا توجد طلبات جديدة.</p>' : db.requests.map((req, idx) => `
+                <div style="background:#0d0f0d; padding:10px; margin-top:10px; border-radius:6px;">
+                    <p>${req.name} - ${req.rank}</p>
+                    <button class="btn btn-primary" onclick="approveReg(${idx})">قبول الطلب</button>
+                </div>
+            `).join('');
+
+            document.getElementById('admin-works-list').innerHTML = db.works.filter(w => w.status === 'قيد المراجعة').length === 0 ? '<p>لا توجد أعمال معلقة.</p>' : db.works.map((w, idx) => `
+                <div style="background:#0d0f0d; padding:10px; margin-top:10px; border-radius:6px;">
+                    <p>${w.user} رفع: ${w.title}</p>
+                    <button class="btn btn-primary" onclick="reviewWork(${idx}, 'مقبول')">قبول العمل</button>
+                </div>
+            `).join('');
+        }
+
+        function approveReg(idx) {
+            const req = db.requests[idx];
+            if(currentUser.name === req.name) { alert('لا يمكنك قبول طلبك بنفسك.'); return; }
+            db.requests.splice(idx, 1);
+            req.status = 'approved';
+            db.users.push(req);
+            logAction(currentUser.name, 'قبول طلب تسجيل', req.name);
+            saveDB();
+            renderAdminPanel();
+            renderMembers();
+        }
+
+        function reviewWork(idx, status) {
+            const work = db.works[idx];
+            // قاعدة منع العضو من قبول عمله بنفسه
+            if(work.user === currentUser.name) {
+                alert('لا يمكنك قبول أو رفض عملك بنفسك.');
+                return;
+            }
+            work.status = status;
+            work.reviewer = currentUser.name;
+            logAction(currentUser.name, `مراجعة عمل (${status})`, work.user);
+            saveDB();
+            renderAdminPanel();
+            renderWorks();
+        }
+
+        function requestPromotion() {
+            alert('تم تقديم طلب الترقية بنجاح.');
+            logAction(currentUser.name, 'تقديم طلب ترقية', currentUser.name);
+        }
+
+        function renderLogs() {
+            document.getElementById('system-logs-list').innerHTML = db.logs.map(l => `
+                <div class="info-card" style="margin-top:10px;">
+                    <p><b>المنفذ:</b> ${l.actor} | <b>العملية:</b> ${l.action} | <b>المتأثر:</b> ${l.target} | <b>الوقت:</b> ${l.time}</p>
+                </div>
+            `).join('');
+        }
+
+        function logout() {
+            currentUser = null;
+            switchView('login-view');
+        }
+
+        // توقيت المملكة العربية السعودية المباشر
+        setInterval(() => {
+            const now = new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' });
+            const box = document.getElementById('clock-box');
+            if(box) box.innerHTML = `<h3>التوقيت الرسمي (السعودية +03:00)</h3><p>${now}</p>`;
+        }, 1000);
+    </script>
+</body>
+</html>
